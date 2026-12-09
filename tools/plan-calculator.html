@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ChatGPT 订阅选型计算器 & 账号可充自检器｜ProdClub Guide</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --card-soft: #f0f4fa;
+    --ink: #111827;
+    --muted: #5b677d;
+    --border: #dfe5f0;
+    --accent: #0f766e;
+    --accent-soft: rgba(15, 118, 110, 0.12);
+    --blue: #2563eb;
+    --warn: #b45309;
+    --warn-soft: rgba(245, 158, 11, 0.14);
+    --danger: #b91c1c;
+    --danger-soft: rgba(239, 68, 68, 0.12);
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0f17;
+      --card: #121824;
+      --card-soft: #182132;
+      --ink: #eef3fb;
+      --muted: #93a4be;
+      --border: #253047;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --blue: #60a5fa;
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 28px 18px 56px; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+  .meta-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .tabs {
+    display: inline-flex;
+    gap: 8px;
+    background: var(--card);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  .tab-btn.is-active {
+    background: var(--accent);
+    color: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    .tab-btn.is-active { color: #062118; }
+  }
+  .panel { display: none; }
+  .panel.is-active { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; }
+  @media (max-width: 780px) { .panel.is-active { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 { margin: 0 0 14px; font-size: 17px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+  .field small { color: var(--muted); font-weight: 400; }
+  .seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+  .seg.is-2col { grid-template-columns: repeat(2, 1fr); }
+  .seg button {
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-soft);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+  }
+  .seg button.is-on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .verdict {
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    margin-bottom: 16px;
+  }
+  .verdict.is-warn { background: var(--warn-soft); border-color: var(--warn); }
+  .verdict.is-danger { background: var(--danger-soft); border-color: var(--danger); }
+  .verdict-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+    color: var(--accent);
+  }
+  .verdict.is-warn .verdict-tag { color: var(--warn); }
+  .verdict.is-danger .verdict-tag { color: var(--danger); }
+  .verdict h3 { margin: 0 0 6px; font-size: 22px; }
+  .verdict p { margin: 0; font-size: 14px; color: var(--ink); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat {
+    background: var(--card-soft);
+    border-radius: 12px;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+  }
+  .stat small { display: block; color: var(--muted); font-size: 12px; }
+  .stat strong { font-size: 18px; }
+  ul.notes { margin: 0 0 16px; padding-left: 18px; color: var(--muted); font-size: 13.5px; }
+  ul.notes li { margin: 5px 0; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    color: var(--ink);
+    background: var(--card-soft);
+  }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  @media (prefers-color-scheme: dark) { .btn-primary { color: #062118; } }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; }
+  tr.is-rec td { font-weight: 700; color: var(--accent); }
+  footer { margin-top: 26px; font-size: 12.5px; color: var(--muted); text-align: center; }
+  footer a { color: var(--blue); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>ChatGPT 订阅选型 &amp; 账号可充自检工作台</h1>
+      <p class="subtitle">纯离线单文件工具 · 零数据上传 · 参考价快照核对于 2026-12-09（邀请码 E6Q49F）</p>
+    </div>
+    <span class="meta-pill">完全本地运行 · MIT Open Source</span>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn is-active" data-tab="calc" role="tab">1. 档位与成本计算器</button>
+    <button class="tab-btn" data-tab="check" role="tab">2. 账号能不能充自检器</button>
+  </div>
+
+  <!-- Panel 1: Calculator -->
+  <section class="panel is-active" id="panel-calc">
+    <div class="card">
+      <h2>选择你的真实使用强度</h2>
+
+      <div class="field">
+        <label>每天使用 ChatGPT / Codex 时长 <small id="hours-val">2 小时/天</small></label>
+        <input type="range" id="hours" min="0.5" max="10" step="0.5" value="2" />
+      </div>
+
+      <div class="field">
+        <label>是否使用 Codex CLI 终端写代码？</label>
+        <div class="seg is-2col" data-group="codex">
+          <button data-val="none">只用网页/App</button>
+          <button data-val="light" class="is-on">轻中度辅助</button>
+          <button data-val="heavy">全天主力开发</button>
+          <button data-val="extreme">多仓高并发</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>是否经常撞上 Plus 的 5 小时短窗口限额？</label>
+        <div class="seg" data-group="limit">
+          <button data-val="no" class="is-on">很少 / 可以等</button>
+          <button data-val="sometimes">每周 1–2 次</button>
+          <button data-val="often">每周 3 次以上</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>月预算上限 <small id="budget-val">¥800 / 月</small></label>
+        <input type="range" id="budget" min="100" max="4000" step="50" value="800" />
+      </div>
+
+      <div class="field">
+        <label>手头是否有可收 OpenAI 短信的海外手机号？<small>（仅 Codex 触发验证时用）</small></label>
+        <div class="seg" data-group="sms">
+          <button data-val="yes" class="is-on">有 / 暂未触发</button>
+          <button data-val="no">没有（预估接码）</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>推荐结论与成本账单</h2>
+      <div class="verdict" id="calc-verdict">
+        <span class="verdict-tag">推荐档位</span>
+        <h3 id="rec-name">ChatGPT Plus</h3>
+        <p id="rec-reason"></p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><small>参考月费</small><strong id="rec-price">¥126.88</strong></div>
+        <div class="stat"><small>折合日均</small><strong id="rec-daily">¥4.23</strong></div>
+        <div class="stat"><small>官方标价</small><strong id="rec-official">$20/月</strong></div>
+      </div>
+
+      <ul class="notes" id="rec-notes"></ul>
+
+      <table>
+        <thead>
+          <tr><th>档位</th><th>官方价</th><th>参考价</th><th>日均</th><th>5h 限额</th></tr>
+        </thead>
+        <tbody id="tier-table"></tbody>
+      </table>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://prodclub.ai/r/E6Q49F" target="_blank" rel="noopener noreferrer sponsored">查看 ProdClub 实时报价（E6Q49F）↗</a>
+        <a class="btn" href="https://prodclub.party/guides/chatgpt-pro-tiers/?utm_source=github&utm_medium=calculator" target="_blank" rel="noopener noreferrer">Pro 档位深度评测</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel 2: Account Pre-check -->
+  <section class="panel" id="panel-check">
+    <div class="card">
+      <h2>勾选你当前的 ChatGPT 账号状态</h2>
+
+      <div class="field">
+        <label>1. 账号类型</label>
+        <div class="seg" data-group="acctType">
+          <button data-val="personal" class="is-on">个人账号</button>
+          <button data-val="team">Team / Business / Enterprise</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>2. 当前订阅状态</label>
+        <div class="seg is-2col" data-group="subStatus">
+          <button data-val="free" class="is-on">免费版（无有效订阅）</button>
+          <button data-val="ph-plus">菲区 Plus（想升 Pro）</button>
+          <button data-val="other-plus">非菲区有效 Plus</button>
+          <button data-val="ios-grace">iOS 订阅刚过期 (&lt;72h)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>3. 计划付款方式</label>
+        <div class="seg" data-group="payMethod">
+          <button data-val="alipay" class="is-on">支付宝（人民币）</button>
+          <button data-val="usdt">USDT（BEP20 / TRC20）</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>4. 这个账号注册了多久？</label>
+        <div class="seg" data-group="age">
+          <button data-val="mature" class="is-on">已注册并正常用超过 3–7 天</button>
+          <button data-val="brand-new">刚注册的新号（&lt; 3 天）</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>下单前自检结果</h2>
+      <div class="verdict" id="check-verdict">
+        <span class="verdict-tag" id="check-tag">状态判定</span>
+        <h3 id="check-title">可以直接开通</h3>
+        <p id="check-desc"></p>
+      </div>
+      <ul class="notes" id="check-steps"></ul>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://prodclub.ai/r/E6Q49F" target="_blank" rel="noopener noreferrer sponsored">前往核对实时报价 ↗</a>
+        <a class="btn" href="https://prodclub.party/guides/chatgpt-renew/?utm_source=github&utm_medium=calculator" target="_blank" rel="noopener noreferrer">取消旧续费教程</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    价格为 2026-12-09 核对快照，实际支付与售后条款以 ProdClub 结算页为准 · 选购前咨询 QQ 2079651488 ·
+    <a href="https://prodclub.party/?utm_source=github&utm_medium=calculator" target="_blank" rel="noopener noreferrer">AI PASS 在线指南</a>
+  </footer>
+</div>
+
+<script>
+const TIERS = [
+  { id: 'plus',  name: 'ChatGPT Plus',    official: '$20/月',  price: 126.88, limit5h: '有（短窗口）', mult: '1x' },
+  { id: 'pro5',  name: 'ChatGPT Pro 5x',  official: '$100/月', price: 683.90, limit5h: '无 5h 限额',  mult: '5x' },
+  { id: 'pro20', name: 'ChatGPT Pro 20x', official: '$200/月', price: 1109,   limit5h: '无 5h 限额',  mult: '20x' },
+  { id: 'pro50', name: 'ChatGPT Pro 50x', official: '$500/月', price: 3449,   limit5h: '无 5h 限额',  mult: '50x' },
+];
+const SMS_PRICE = 16.50;
+
+const state = {
+  hours: 2,
+  codex: 'light',
+  limit: 'no',
+  budget: 800,
+  sms: 'yes',
+  acctType: 'personal',
+  subStatus: 'free',
+  payMethod: 'alipay',
+  age: 'mature',
+};
+
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('is-active', p.id === 'panel-' + btn.dataset.tab));
+  });
+});
+
+document.querySelectorAll('.seg').forEach((group) => {
+  const key = group.dataset.group;
+  group.querySelectorAll('button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      group.querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b === btn));
+      state[key] = btn.dataset.val;
+      renderCalc();
+      renderCheck();
+    });
+  });
+});
+
+document.getElementById('hours').addEventListener('input', (e) => {
+  state.hours = Number(e.target.value);
+  document.getElementById('hours-val').textContent = state.hours + ' 小时/天';
+  renderCalc();
+});
+
+document.getElementById('budget').addEventListener('input', (e) => {
+  state.budget = Number(e.target.value);
+  document.getElementById('budget-val').textContent = '¥' + state.budget + ' / 月';
+  renderCalc();
+});
+
+function fmt(n) {
+  return Number.isInteger(n) ? '¥' + n.toLocaleString('en-US') : '¥' + n.toFixed(2);
+}
+
+function renderCalc() {
+  let rec = TIERS[0];
+  let reason = '日常问答、写作与轻中度编码辅助，Plus 性价比最高。';
+
+  if (state.codex === 'extreme' && state.hours >= 6) {
+    rec = state.budget >= 3449 ? TIERS[3] : state.budget >= 1109 ? TIERS[2] : TIERS[1];
+    reason = rec.id === 'pro50'
+      ? '多仓库极限并发且预算充足，Pro 50x 提供最大周额度池。'
+      : '高并发开发场景受预算约束，优先选择当前预算内最高的 Pro 档位，先跑一周看 /status 真实消耗。';
+  } else if (state.codex === 'heavy' || (state.limit === 'often' && state.hours >= 4.5)) {
+    if (state.hours >= 5.5 && state.budget >= 1109) {
+      rec = TIERS[2];
+      reason = 'Pro 20x 相比 5x 额度翻 4 倍而月费仅多 ¥425.10，单位额度性价比最高，适合全天候 Codex 主力开发。';
+    } else if (state.budget >= 683.90) {
+      rec = TIERS[1];
+      reason = 'Pro 5x 取消了 Plus 的 5 小时短窗口限制，并提供约 5 倍周额度，是重度开发者的甜蜜点。';
+    } else {
+      rec = TIERS[0];
+      reason = '当前预算优先选择 Plus（¥126.88），如后续频繁撞 5 小时限额再升级 Pro 5x。';
+    }
+  } else if (state.limit === 'often' || (state.limit === 'sometimes' && state.hours >= 4)) {
+    if (state.budget >= 683.90) {
+      rec = TIERS[1];
+      reason = '高频触发 5 小时限额最伤效率，升级 Pro 5x 即可彻底解除短窗口卡顿。';
+    } else {
+      rec = TIERS[0];
+      reason = '预算内优先 Plus，可通过合理错峰避开 5 小时窗口上限。';
+    }
+  }
+
+  const extraSms = state.sms === 'no' && state.codex !== 'none';
+  const total = rec.price + (extraSms ? SMS_PRICE : 0);
+
+  document.getElementById('rec-name').textContent = rec.name + (extraSms ? ' + Codex 接码' : '');
+  document.getElementById('rec-reason').textContent = reason;
+  document.getElementById('rec-price').textContent = fmt(total);
+  document.getElementById('rec-daily').textContent = '¥' + (total / 30).toFixed(2);
+  document.getElementById('rec-official').textContent = rec.official;
+
+  const notes = [
+    `订阅直连 Codex CLI（Sign in with ChatGPT）直接消耗套餐额度，无需另充 OpenAI API 余额。`,
+    rec.id === 'plus'
+      ? `如果连续两周触发 3 次以上 5 小时限额，再升级 Pro 5x（差价约 ¥557/月）最划算。`
+      : `从 Pro 5x 升到 Pro 20x 仅多 ¥425.10，但周额度翻 4 倍，适合用完 5x 的重度用户。`,
+  ];
+  if (extraSms) {
+    notes.push(`已计入 Codex 美国 +1 长效接码参考价 ¥${SMS_PRICE.toFixed(2)}（仅在登录弹出手机验证且不支持 +86 时才需购买）。`);
+  }
+  document.getElementById('rec-notes').innerHTML = notes.map((n) => `<li>${n}</li>`).join('');
+
+  document.getElementById('tier-table').innerHTML = TIERS.map((t) => `
+    <tr class="${t.id === rec.id ? 'is-rec' : ''}">
+      <td>${t.name}${t.id === rec.id ? ' ★' : ''}</td>
+      <td>${t.official}</td>
+      <td>${fmt(t.price)}</td>
+      <td>¥${(t.price / 30).toFixed(1)}</td>
+      <td>${t.limit5h}</td>
+    </tr>
+  `).join('');
+}
+
+function renderCheck() {
+  const box = document.getElementById('check-verdict');
+  const tag = document.getElementById('check-tag');
+  const title = document.getElementById('check-title');
+  const desc = document.getElementById('check-desc');
+  const steps = document.getElementById('check-steps');
+
+  box.className = 'verdict';
+  let list = [];
+
+  if (state.acctType === 'team') {
+    box.classList.add('is-danger');
+    tag.textContent = '暂不支持';
+    title.textContent = 'Team / Business / Enterprise 账号不可直接代充';
+    desc.textContent = '自有账号代充仅面向个人 ChatGPT 账号，团队或企业工作区暂不支持覆盖充值。';
+    list = [
+      '请改用你本人的个人 ChatGPT 账号下单。',
+      '不要购买他人转卖的成品号或合租号，以免聊天记录与账号归属受影响。'
+    ];
+  } else if (state.subStatus === 'ios-grace') {
+    box.classList.add('is-warn');
+    tag.textContent = '建议先等待';
+    title.textContent = 'iOS 订阅刚过期可能处于约 72 小时宽限期';
+    desc.textContent = '先在 iPhone 设置 → Apple 账户 → 订阅确认已取消自动续费，等满约 72 小时且网页端明确显示为 Free 状态后再下单。';
+    list = [
+      '只删除付款方式不会取消苹果内购订阅，必须手动点击「取消订阅」。',
+      '如果提前下单遇到无法开通，未开通前可在订单页自助申请原路退款。'
+    ];
+  } else if (state.subStatus === 'other-plus') {
+    box.classList.add('is-warn');
+    tag.textContent = '需等到期';
+    title.textContent = '非菲区有效 Plus 无法直接覆盖或叠加';
+    desc.textContent = '请先回到原开通渠道（网页 / App Store / Google Play）关闭自动续费，等当前周期到期变回免费版后再用原账号代充。';
+    list = [
+      '到期变回免费版不会丢失历史聊天记录和自定义设置。',
+      '不要同一账号同时在两个渠道扣费。'
+    ];
+  } else if (state.subStatus === 'ph-plus') {
+    if (state.payMethod === 'usdt') {
+      box.classList.add('is-warn');
+      tag.textContent = '付款方式限制';
+      title.textContent = 'USDT 付款不支持覆盖已有订阅升级 Pro';
+      desc.textContent = '如你是菲区 Plus 想直接覆盖升级 Pro，请改选「支付宝」付款，或等当前 Plus 到期变回免费版后再用 USDT 开通。';
+      list = [
+        '支付宝付款支持菲区 Plus 覆盖升级 Pro，开通后可凭订单号联系平台客服退 Plus 差价。',
+        '下单前请务必核对订单详情页的「买家须知」。'
+      ];
+    } else {
+      tag.textContent = '支持升级';
+      title.textContent = '菲区 Plus + 支付宝：可直接覆盖升级 Pro 并退差价';
+      desc.textContent = '无需等到期，下单 Pro 档位并提交 Session 即可升级，升级成功后联系平台客服按规则退还剩余 Plus 差价。';
+      list = [
+        '确认订单页已带入优惠码 E6Q49F 与实时报价。',
+        '全程不需要账号密码，开通后原聊天记录全部保留。'
+      ];
+    }
+  } else if (state.age === 'brand-new') {
+    box.classList.add('is-warn');
+    tag.textContent = '可开通 · 但建议先养号';
+    title.textContent = '技术上可以直接充，但刚注册的新号建议先养 3–7 天';
+    desc.textContent = '新注册账号立刻开通订阅更容易触发 OpenAI 风控或模型降智。若不急用，建议先按以下清单养号再开。';
+    list = [
+      '开启 2FA 双重验证（Authenticator App）。',
+      '电脑系统时区调整为与代理节点地区一致，代理客户端开启虚拟网卡（TUN）模式。',
+      '先免费版正常问答使用 3–7 天，再通过自有账号代充开通 Plus / Pro。'
+    ];
+  } else {
+    tag.textContent = '状态完美 · 可直接开通';
+    title.textContent = '满足全部条件，约 1–2 分钟自动直充完成';
+    desc.textContent = '成熟个人免费版账号是稳定性最高的状态，支付宝 / USDT 均可下单，服务费 ¥0。';
+    list = [
+      '打开带码入口核对最新价与 30 天售后条款，填常用邮箱（免注册）。',
+      '付款后访问 chatgpt.com/api/auth/session 全选复制并提交（无需密码）。',
+      '未开通前如改变主意，可在订单页自助点「申请退款」原路退回。'
+    ];
+  }
+
+  steps.innerHTML = list.map((s) => `<li>${s}</li>`).join('');
+}
+
+renderCalc();
+renderCheck();
+</script>
+</body>
+</html>

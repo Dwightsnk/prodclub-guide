@@ -1,0 +1,16 @@
+# ~/.codex/config.toml — Clean Official Subscription Template
+# Copy to ~/.codex/config.toml if you want a clean starting configuration.
+# Note: Do NOT set custom third-party relay base_url when using "Sign in with ChatGPT".
+
+# Approval policy: "on-request" asks before running potentially risky shell commands
+approval_policy = "on-request"
+
+# Sandbox mode: "workspace-write" lets Codex edit files inside the current repo safely
+sandbox_mode = "workspace-write"
+
+# Keep reasoning effort balanced; adjust to "high" for complex refactors
+model_reasoning_effort = "medium"
+
+[tui]
+# Show concise notifications when long tasks finish
+notifications = true
