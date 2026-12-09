@@ -1,8 +1,13 @@
 # ChatGPT 防降智、Codex 5 次重连与信用卡被拒排错手册
 
-> 遇到问题先运行本仓库自带的一键本地自检脚本（纯只读，不碰密码和 Session）：
+> 遇到问题先运行本仓库自带的一键本地自检脚本（纯只读，不碰密码和 Session，默认隐藏真实公网 IP）：
 > ```bash
-> bash tools/codex-doctor.sh
+> # macOS / Linux（带出口 IP 时区自动比对）
+> bash tools/codex-doctor.sh --ip-check
+> ```
+> ```powershell
+> # Windows PowerShell 5.1 / 7+
+> powershell -ExecutionPolicy Bypass -File tools\codex-doctor.ps1 -IpCheck
 > ```
 
 ---

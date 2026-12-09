@@ -2,6 +2,15 @@
 
 本文件记录本仓库的参考价快照同步、工具脚本迭代与排错文档更新。所有价格均为核对当日的静态快照，实时金额以 ProdClub 结算页为准。
 
+## [2026-12-09 v2026.12.1] 跨平台排错 v2、循环动图与在线计算器联动
+
+### 新增与升级
+- 新增 Windows 原生自检脚本 [`tools/codex-doctor.ps1`](tools/codex-doctor.ps1)（支持 PowerShell 5.1 / 7+、`-IpCheck`、`-Offline`）。
+- 升级 [`tools/codex-doctor.sh`](tools/codex-doctor.sh) 至 `v2.0.0`：新增 `--ip-check`（只读比对出口节点真实时区与本机时区，默认隐藏原始公网 IP）、三端点（`chatgpt.com` / `auth.openai.com` / `api.openai.com`）TLS 延迟测速与 `~/.codex/auth.json` 权限检查。
+- 新增 13 秒循环流程动图 [`assets/walkthrough.gif`](assets/walkthrough.gif)（415 KB）与 [`assets/session-check.png`](assets/session-check.png)（Session 复制正误 3 秒对照卡）。
+- 优化 `README.md` 阅读与转化顺序：前置 TL;DR 速览与价格表、补充 `Pro 100 / Pro 200 / Pro 500` 常见口语别名与微信支付诚实说明、折叠 5 张高清分步静图减少手机端滑动，并修复 Mermaid 流程图中的 `<` 字符兼容性。
+- 联动主站在线工具 [`prodclub.party/resources/plan-calculator/`](https://prodclub.party/resources/plan-calculator/?utm_source=github&utm_medium=changelog)，无需 `git clone` 即可直接使用档位计算器与账号自检器。
+
 ## [2026-12-09] 工具箱升级 & 全线价格同步
 
 ### 新增工具与模板
